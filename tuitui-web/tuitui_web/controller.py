@@ -224,11 +224,11 @@ class Controller:
         return True
     def install_ime(self):
         with self._lock:serial=self._require()
-        apk=ROOT/'assets'/'tuitui2.apk'
-        if not apk.is_file():raise ValueError('找不到推推2输入法安装包。')
-        self._status='正在安装推推2输入法…'
+        apk=ROOT/'assets'/'tuitui-ime.apk'
+        if not apk.is_file():raise ValueError('找不到推推输入法安装包。')
+        self._status='正在安装推推输入法…'
         run('-s',serial,'install','-r',str(apk),timeout=120)
-        self._status='推推2已安装，请在手机输入法设置中启用并选择。'
+        self._status='推推输入法已安装，请在手机输入法设置中启用并选择。'
         return True
     def ime_settings(self):
         with self._lock:serial=self._require()

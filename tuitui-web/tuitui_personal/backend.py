@@ -8,11 +8,17 @@ ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else P
 ENGINE=ROOT/'tuitui-engine'
 ADB=ENGINE/'adb.exe'
 SCRCPY=ENGINE/'scrcpy.exe'
-SCANNER=ROOT/'assets'/'tuitui2-scanner.jar'
+SCANNER=ROOT/'assets'/'warm-scanner.jar'
 DATA=Path(os.getenv('APPDATA',str(ROOT)))/'TuiTuiPersonal'
 DATA.mkdir(parents=True,exist_ok=True)
 CREATE_NO_WINDOW=getattr(subprocess,'CREATE_NO_WINDOW',0)
-IME='com.chatmirror.warmclone2/com.cyxfssx.warmime.WarmInputMethodService'
+IME='com.cyxfssx.warmime/com.cyxfssx.warmime.WarmInputMethodService'
+
+def is_original_ime(value):
+    package, sep, service = value.strip().partition('/')
+    if service.startswith('.'):
+        service = package + service
+    return bool(sep) and package + '/' + service == IME
 
 def run(*args,timeout=15):
     r=subprocess.run([str(ADB),*map(str,args)],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=timeout,creationflags=CREATE_NO_WINDOW)
@@ -83,11 +89,11 @@ class Backend:
             self.image_busy=True
         self.executor.submit(self._image,serial,Path(path),temporary)
     def _image(self,serial,path,temporary):
-        token=secrets.token_hex(16); scanner='/data/local/tmp/tuitui2-personal-bridge.jar'; remote='/data/local/tmp/warm-image-'+token+'.tmp'
+        token=secrets.token_hex(16); scanner='/data/local/tmp/tuitui-original-bridge.jar'; remote='/data/local/tmp/warm-image-'+token+'.tmp'
         try:
-            if not SCANNER.is_file():raise ValueError('找不到推推2图片桥接器。')
+            if not SCANNER.is_file():raise ValueError('找不到推推输入法图片桥接器。')
             if not path.is_file() or not 0<path.stat().st_size<=32*1024*1024:raise ValueError('图片为空或超过 32 MB。')
-            if run('-s',serial,'shell','settings','get','secure','default_input_method')!=IME:raise ValueError('请在手机上选择推推2输入法。')
+            if not is_original_ime(run('-s',serial,'shell','settings','get','secure','default_input_method')):raise ValueError('请在手机上选择原版推推输入法。')
             run('-s',serial,'push',SCANNER,scanner,timeout=30)
             cmd='CLASSPATH='+scanner+' app_process / com.genymobile.scrcpy.WarmImeBridge '
             try:run('-s',serial,'shell',cmd+'arm '+token)

@@ -8,7 +8,7 @@ if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed.' }
 $dest = Join-Path $PSScriptRoot 'dist\TuiTuiScreenV2'
 Copy-Item -Recurse -Force -LiteralPath (Join-Path $PSScriptRoot 'tuitui-engine') -Destination (Join-Path $dest 'tuitui-engine')
 New-Item -ItemType Directory -Path (Join-Path $dest 'assets') -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets\tuitui2-scanner.jar'),(Join-Path $PSScriptRoot 'assets\tuitui2.apk') -Destination (Join-Path $dest 'assets') -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets\warm-scanner.jar'),(Join-Path $PSScriptRoot 'assets\tuitui-ime.apk') -Destination (Join-Path $dest 'assets') -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README-webview.md') -Destination (Join-Path $dest '使用说明.md') -Force
 Write-Host "Done: $dest"
 
